@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inflation narratives explorer</title>
+<meta name="claude:search" content="An interactive explorer of the causal inflation narratives in Bank of Canada Monetary Policy Reports, Governor speeches and Canadian newspapers, classified by cause, direction and time orientation. Visitors compare the cause mix by quarter across sources and provinces, open a narrative graph for any quarter, follow the net direction against the policy rate, compare the Bank and the press quarter by quarter in a scatter plot, read what counts as a narrative, search the Bank's classified sentences and download dated quarterly data. Research data companion page in the style of a ruled data report, with an update log and a disclaimer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#111,#efece7);--mute:light-dark(#5d5952,#a9a39a);--rule:light-dark(#cfcac2,#3a3530);--acc:#c8371e;--up:light-dark(#c8371e,#ef6a52);--down:light-dark(#2370cd,#5aa0f0);
+--c1:light-dark(#257de0,#338ced);--c2:light-dark(#f47230,#e76624);--c3:light-dark(#00b894,#00a888);--c4:light-dark(#f2a600,#d28e05);--c5:light-dark(#ee7fac,#e24d8b);--c6:light-dark(#008a17,#0aac23);--c7:light-dark(#6a4ce2,#9887ef);--c8:light-dark(#ec4647,#eb6263)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:700}
+h1{font-size:clamp(32px,5vw,52px);max-width:22ch}
+h2{font-size:clamp(24px,3vw,34px)}
+p{max-width:70ch}
+a{color:inherit;text-decoration-color:var(--acc);text-underline-offset:3px}
+.mute{color:var(--mute)}
+.panel{background:var(--panel);border-top:3px solid var(--ink);padding:18px clamp(14px,2vw,24px) 20px}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+button,select{min-height:44px;border:1px solid var(--rule);background:var(--panel);border-radius:4px;padding:0 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+input[type=search]{min-height:44px;border:1px solid var(--rule);background:var(--panel);border-radius:4px;padding:0 12px;width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:4px;opacity:0;transition:opacity .12s;z-index:9;max-width:260px}
+svg text{fill:var(--mute);font:13px "Schibsted Grotesk",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:1px solid var(--rule)}
+.nav{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:baseline;padding-bottom:18px;border-bottom:3px solid var(--ink);margin-bottom:26px}
+.nav b{font-size:15px}.nav .scroll{display:flex;gap:18px;font-size:15px;white-space:nowrap;max-width:100%}
+.scroll{overflow-x:auto}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,3vw,40px);align-items:start}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:22px;border-top:1px solid var(--rule);padding-top:14px}
+.figs div b{display:block;font-size:clamp(28px,3.4vw,40px);line-height:1}
+.figs div span{font-size:13px;color:var(--mute)}
+#lede{margin:14px 0 0}
+#legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin:10px 0 4px}
+#legend span{display:inline-flex;align-items:center;gap:6px}
+#legend i{width:12px;height:12px;border-radius:2px;display:inline-block}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band top">
+<div class="wrap">
+<div class="nav"><b>Inflation narratives explorer</b><nav class="scroll"><a href="#concept">What is a narrative?</a><a href="#mix">Cause mix</a><a href="#graph">Narrative graph</a><a href="#direction">Direction</a><a href="#compare">Bank and press</a><a href="#sentences">Sentences</a><a href="#about">About</a><a href="#disclaimer">Disclaimer</a></nav></div>
+<div class="hero">
+<div>
+<h1>How the Bank of Canada and the press explain inflation</h1>
+<p id="lede" class="mute">Every causal inflation narrative in the Bank's Monetary Policy Reports and Governor speeches, and in Canadian major dailies since 1978, classified by cause, direction and time orientation. Companion to <i>What Drives Inflation Beliefs? Narratives, Expectations, and Monetary Policy</i> by Firmin Ayivodji and Yang Zhang.</p>
+<div class="figs" id="figs"><div><b>…</b><span>loading narratives</span></div></div>
+</div>
+<div class="panel" id="mix">
+<div class="row" style="justify-content:space-between">
+<h3 id="mixTitle">Cause mix by quarter</h3>
+<div class="row" role="group" aria-label="Source"><button id="srcM" aria-pressed="true">MPR</button><button id="srcS" aria-pressed="false">Speeches</button><button id="srcN" aria-pressed="false">Newspapers</button><select id="prov" aria-label="Region" hidden><option value="">Canada</option></select></div>
+</div>
+<div id="legend"></div>
+<svg id="mixChart" width="100%" height="320" role="img" aria-label="Stacked bars of cause shares by quarter"></svg>
+<p class="mute" id="mixNote" style="font-size:13px;margin:6px 0 0">Share of narratives carrying each cause group, by quarter. Click a bar to open its narrative graph.</p>
+</div>
+</div>
+</div>
+</header>
+
+<style>
+#concept .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
+#concept .ex{background:var(--panel);border-top:3px solid var(--ink);padding:16px 18px}
+#concept .ex b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:6px}
+#concept .ex q{font-size:17px;line-height:1.45}
+#concept .ex mark{background:none;color:var(--acc);font-weight:700}
+#concept ol{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:0;margin:26px 0 0;list-style:none;counter-reset:s}
+#concept ol li{border-top:1px solid var(--rule);padding-top:10px;font-size:15px}
+#concept ol li strong{display:block;font-size:17px;margin-bottom:4px}
+#taxo{width:100%;border-collapse:collapse;margin-top:14px;background:var(--panel)}
+#taxo th,#taxo td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);font-size:15px;vertical-align:top}
+#taxo th{font-size:13px;color:var(--mute);font-weight:500;border-bottom:3px solid var(--ink)}
+#taxo td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#taxo tbody tr{cursor:pointer}#taxo tbody tr:hover{background:var(--bg)}
+#taxo i.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;vertical-align:-1px}
+@media(max-width:760px){#concept .two,#concept ol{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#taxo th:nth-child(2),#taxo td:nth-child(2){display:none}#taxo th,#taxo td{padding:9px 8px}}
+</style>
+<section class="band" id="concept">
+<div class="wrap">
+<h2>What is an inflation narrative?</h2>
+<p style="margin:10px 0 0">A narrative is a sentence that explains <i>why</i> inflation rises, falls or persists, by naming a cause. A sentence that only says what prices are doing is a description, not a narrative. Every narrative has a cause, a direction (inflationary or disinflationary) and a time orientation (past, present or future).</p>
+<div class="two">
+<div class="ex"><b>Description: no cause, not counted</b><q>Inflation remains high.</q></div>
+<div class="ex"><b>Narrative: two causes, inflationary, present (MPR, July 2022)</b><q>While high inflation in Canada is largely the result of <mark>international factors</mark>, <mark>domestic demand pressures</mark> are becoming more prominent, and price pressures have broadened.</q></div>
+</div>
+<ol>
+<li><strong>Is it about inflation?</strong>The model first keeps sentences that refer to inflation, prices or their direct determinants.</li>
+<li><strong>Does it state a cause?</strong>It keeps sentences with a causal chain from a cause to inflation, stated with a causal verb or implied by a standard economic mechanism.</li>
+<li><strong>Which cause, which way, which horizon?</strong>It records up to three causes, the direction of the effect on inflation and whether the sentence looks back, at the present or ahead.</li>
+</ol>
+<figure style="margin:30px 0 0;background:#fff;border-top:3px solid var(--ink);padding:12px"><a href="method.webp" target="_blank" rel="noopener"><img src="method.webp" width="1536" height="1024" loading="lazy" style="width:100%;height:auto;display:block" alt="How the data are built, in four steps. 1, collect texts: 111 Monetary Policy Reports and 558 Governor speeches from the Bank of Canada, and 152,863 inflation-related articles from a corpus of more than five million Canadian newspaper articles. 2, classify narratives with the same model and prompt into cause, direction and temporal orientation: 103,545 inflation narratives, of which 2,975 in the MPR, 3,826 in speeches and 96,744 in newspapers. 3, build quarterly indices, separately by source. 4, validate with identified oil supply shocks, compare the Bank with the press and across provinces, and analyze inflation, the policy rate, expectations and narrative persistence."></a><figcaption style="font-size:13px;margin-top:8px;color:#5d5952">From documents to indices. Select the image to open it at full size.</figcaption></figure>
+<h3 style="font-size:20px;margin:30px 0 0">Eight ways to explain Canadian inflation</h3>
+<p class="mute" style="margin:6px 0 0;font-size:15px">Number of narratives carrying each cause. Select a row to read the Bank's narratives of that kind.</p>
+<div class="scroll"><table id="taxo"><thead><tr><th>Cause</th><th>What the narrative says</th><th class="n">MPR</th><th class="n">Speeches</th><th class="n">Newspapers</th></tr></thead><tbody></tbody></table></div>
+</div>
+</section>
+
+<style>
+#graph .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px}
+@media(max-width:1100px){#graph .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){#graph .grid{grid-template-columns:minmax(0,1fr)}}
+.gkey{display:flex;gap:16px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.gkey i{display:inline-block;width:22px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+</style>
+<section class="band" id="graph">
+<div class="wrap">
+<div class="row" style="justify-content:space-between;align-items:end">
+<div><h2>What each source blamed in a given quarter</h2>
+<p class="mute" style="margin:8px 0 0">Each cause points to inflation. Line width is the number of narratives; colour is the net direction.</p></div>
+<div class="row"><label for="qSel" class="mute" style="font-size:13px">Quarter</label><select id="qSel"></select></div>
+</div>
+<div class="gkey" style="margin-top:12px"><span><i style="background:var(--up)"></i>Mostly inflationary</span><span><i style="background:var(--down)"></i>Mostly disinflationary</span><span><i style="background:var(--mute)"></i>Balanced</span></div>
+<div class="grid">
+<div class="panel"><h3>Monetary Policy Report</h3><p class="mute" id="gMeta" style="font-size:13px;margin:4px 0 0"></p><svg id="gM" width="100%" height="300" role="img" aria-label="Narrative graph, MPR"></svg></div>
+<div class="panel"><h3>Governor speeches</h3><p class="mute" id="gMetaS" style="font-size:13px;margin:4px 0 0"></p><svg id="gS" width="100%" height="300" role="img" aria-label="Narrative graph, speeches"></svg></div>
+<div class="panel"><h3>Newspapers</h3><p class="mute" id="gMetaN" style="font-size:13px;margin:4px 0 0"></p><svg id="gN" width="100%" height="300" role="img" aria-label="Narrative graph, newspapers"></svg></div>
+</div>
+</div>
+</section>
+
+<section class="band" id="direction" style="background:var(--panel)">
+<div class="wrap">
+<h2>Net direction of the narratives</h2>
+<p class="mute" style="margin:8px 0 14px">Inflationary minus disinflationary narratives, as a share of all narratives in the quarter, four-quarter moving average.</p>
+<div class="gkey"><span><i style="background:var(--c1)"></i>MPR</span><span><i style="background:var(--c2)"></i>Speeches</span><span><i style="background:var(--c3)"></i>Newspapers</span></div>
+<svg id="dirChart" width="100%" height="280" role="img" aria-label="Net direction over time for MPR, speeches and newspapers"></svg>
+<h3 style="font-size:17px;margin:18px 0 4px">Bank of Canada policy rate target, percent</h3>
+<svg id="rateChart" width="100%" height="130" role="img" aria-label="Policy rate target at each decision"></svg>
+<p class="mute" style="font-size:13px;margin:4px 0 0">Target after each rate decision since 1997, on the same time axis as the chart above.</p>
+</div>
+</section>
+
+<section class="band" id="compare">
+<div class="wrap">
+<div class="row" style="justify-content:space-between;align-items:end">
+<div><h2>Do the Bank and the press tell the same story?</h2>
+<p class="mute" style="margin:8px 0 0">Each dot is a quarter: the share of a cause in the Monetary Policy Report against its share in newspapers. Dots on the diagonal mean the same emphasis.</p></div>
+<div class="row"><label for="cmpG" class="mute" style="font-size:13px">Cause</label><select id="cmpG"></select></div>
+</div>
+<div class="gkey" style="margin-top:12px"><span><i style="background:var(--c1);height:10px;width:10px;border-radius:50%"></i>1995 to 2007</span><span><i style="background:var(--c2);height:10px;width:10px;border-radius:50%"></i>2008 to 2019</span><span><i style="background:var(--c3);height:10px;width:10px;border-radius:50%"></i>2020 onward</span></div>
+<svg id="cmpChart" width="100%" height="420" role="img" aria-label="Scatter of MPR share against newspaper share by quarter"></svg>
+</div>
+</section>
+
+
+<style>
+#sentences .filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr));gap:10px;margin:16px 0 10px}
+@media(max-width:900px){#sentences .filters{grid-template-columns:repeat(2,minmax(0,1fr))}#sentences .filters>:first-child{grid-column:1/-1}}
+#chips button{min-height:36px;font-size:14px;padding:0 12px}
+#list{list-style:none;padding:0;margin:14px 0 0;border-top:3px solid var(--ink)}
+#list li{padding:14px 0;border-bottom:1px solid var(--rule);display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px}
+#list li .meta{font-size:13px;color:var(--mute)}
+#list li .meta b{display:block;color:var(--ink);font-size:14px}
+#list .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;font-size:13px}
+#list .tags span{border:1px solid var(--rule);border-radius:3px;padding:0 6px}
+#list .up{color:var(--up)}#list .down{color:var(--down)}
+@media(max-width:600px){#list li{grid-template-columns:minmax(0,1fr);gap:4px}}
+#pager{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+</style>
+<section class="band" id="sentences">
+<div class="wrap">
+<h2>Read the narratives</h2>
+<p class="mute" style="margin:8px 0 0">Search and filter every classified sentence of the Bank's reports and speeches. Each links to the document it comes from. Newspaper sentences are not shown because the articles are licensed.</p>
+<div class="filters">
+<input type="search" id="q" placeholder="Search words, for example oil, wages, housing" aria-label="Search sentences">
+<select id="fSrc" aria-label="Source"><option value="">All sources</option><option value="M">MPR</option><option value="S">Speeches</option></select>
+<select id="fDir" aria-label="Direction"><option value="">Any direction</option><option value="1">Inflationary</option><option value="-1">Disinflationary</option></select>
+<select id="fTmp" aria-label="Time orientation"><option value="">Any orientation</option><option value="f">Forward-looking</option><option value="c">Current</option><option value="b">Backward-looking</option></select>
+<select id="fYr" aria-label="Period"><option value="">All years</option></select>
+</div>
+<div class="row" id="chips" role="group" aria-label="Cause groups"></div>
+<div class="row" style="justify-content:space-between;margin-top:12px"><span id="count" class="mute" style="font-size:14px"></span><button id="reset">Clear filters</button></div>
+<ul id="list"></ul>
+<div id="pager"><button id="prev">Previous</button><span id="pg" class="mute" style="font-size:14px"></span><button id="next">Next</button></div>
+</div>
+</section>
+
+<style>
+#about .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:18px}
+@media(max-width:860px){#about .cols{grid-template-columns:minmax(0,1fr)}}
+#about h3{font-size:18px;margin-bottom:6px;border-top:3px solid var(--ink);padding-top:10px}
+#about p{font-size:15px;margin:0}
+footer{border-top:1px solid var(--rule);font-size:13px}
+</style>
+<section class="band" id="about" style="background:var(--panel)">
+<div class="wrap">
+<h2>About the data</h2>
+<div class="cols">
+<div><h3>Classification</h3><p>A large language model (LLM), Llama 3.3-70B, applies one prompt to every sentence of the Monetary Policy Reports since 1995 and the Governor-level speeches since 1997. A sentence is a narrative when it states a cause of inflation. Labels are model output and can contain errors.</p></div>
+<div><h3>Cause groups</h3><p>Eight groups, as in the paper: supply, demand (including global demand), international, expectations, monetary policy, housing, wages and fiscal policy. A narrative can carry several groups and counts at most once in each. Shares divide by the sum over the eight groups.</p></div>
+<div><h3>Newspapers</h3><p>Narratives from Canadian major dailies enter as quarterly counts by cause and direction, 1978 to 2026. The articles are licensed, so no newspaper text is shown. Shares before the mid-1980s rest on few narratives per quarter. Speeches are dated as in the paper, by their posting in the BIS central bankers' speeches collection; the list also shows the delivery date.</p></div>
+</div>
+<div class="cols">
+<div><h3>How to cite</h3><p id="cite">Ayivodji, F. and Y. Zhang (2026). What Drives Inflation Beliefs? Narratives, Expectations, and Monetary Policy. Working Paper.</p><p class="mute" style="font-size:13px;margin-top:6px">When you use the indices, also give the date of the data you used.</p></div>
+<div><h3>Get the data</h3><p>Quarterly counts and shares by source and cause group.</p><div class="row" style="margin-top:10px"><a id="dl" class="btn" href="#" download="inflation_narratives_quarterly.csv">Download CSV</a><button id="copyCsv">Copy CSV</button><button id="copyCite">Copy citation</button></div><p id="copied" class="mute" style="font-size:13px;margin-top:6px"></p></div>
+<div><h3>Updates</h3><p id="relmeta"></p><ul id="log" style="margin:8px 0 0;padding-left:18px;font-size:14px"></ul></div>
+</div>
+</div>
+</section>
+<style>
+#disclaimer ul{margin:14px 0 0;padding-left:20px;max-width:80ch}#disclaimer li{margin-bottom:10px;font-size:15px}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:4px;background:var(--ink);color:var(--bg);text-decoration:none}
+</style>
+<section class="band" id="disclaimer">
+<div class="wrap">
+<h2>Disclaimer</h2>
+<ul>
+<li>The views expressed on this page are those of the authors and do not necessarily represent the views of the International Monetary Fund, its Executive Board or its management, or of the Bank of Canada.</li>
+<li>This is an independent research project. It is not an official statistic and is not produced, reviewed or endorsed by the Bank of Canada, the International Monetary Fund or the Bank for International Settlements.</li>
+<li>Narratives are identified and labelled automatically by a large language model (LLM). Labels are not checked one by one and can be wrong. Aggregate indices are more reliable than any single sentence.</li>
+<li>The indices are revised when documents are added or the classification is improved. Each update is dated, and the data of earlier updates are archived so that published results can be reproduced.</li>
+<li>Recent quarters can be incomplete until all documents and articles for the quarter are processed. Provincial series and newspaper shares before the mid-1980s rest on few narratives per quarter.</li>
+<li>Sentences from Monetary Policy Reports and speeches are quoted for research and commentary, with a link to the original document; copyright remains with their publishers. Newspaper articles are licensed and are not reproduced: newspapers enter only as aggregate counts.</li>
+<li>The page is provided for research and education. It is not investment, financial or policy advice. To report an error or ask about the data, <button id="showMail" style="min-height:36px;font-size:14px">show the contact address</button> <span id="mail"></span></li>
+</ul>
+</div>
+</section>
+<footer class="band" style="padding-block:20px"><div class="wrap mute"><p id="release" style="margin:0 0 6px">Research data, not an official statistic. Labels are produced by a large language model (LLM) and can contain errors. <a href="#disclaimer">Read the disclaimer</a>.</p><p id="foot" style="margin:0">Inflation narratives explorer, by Firmin Ayivodji and Yang Zhang.</p></div></footer>
+
+<div class="tip" id="tip"></div>
+
+<script>
+{
+const GROUPS=[["supply","Supply"],["demand","Demand"],["international","International"],["expect","Expectations"],["monetary","Monetary policy"],["housing","Housing"],["wage","Wages"],["fiscal","Fiscal"]];
+const COL=GROUPS.map((g,i)=>`var(--c${i+1})`);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tip=$("tip");
+const showTip=(e,h)=>{tip.innerHTML=h;tip.style.opacity=1;const w=tip.offsetWidth;tip.style.left=Math.min(e.clientX+14,innerWidth-w-8)+"px";tip.style.top=(e.clientY+14)+"px"};
+const hideTip=()=>tip.style.opacity=0;
+const qOf=d=>{const y=+d.slice(0,4),m=+d.slice(5,7);return y+"Q"+(Math.floor((m-1)/3)+1)};
+const qNum=q=>(+q.slice(0,4))*4+(+q.slice(5))-1;
+const qStr=n=>Math.floor(n/4)+"Q"+(n%4+1);
+
+let N=[],D={},P={},META={},RATES=[],DIR=null,Q={M:{},S:{},N:{}},src="M",sel="2022Q3";
+
+function build(){
+  for(const r of N){
+    const [doc,d,,gs,dir]=r, s=doc[0], q=qOf(d);
+    const o=Q[s][q]||(Q[s][q]={n:0,up:0,dn:0,g:Object.fromEntries(GROUPS.map(g=>[g[0],{n:0,up:0,dn:0}]))});
+    o.n++; if(dir>0)o.up++; if(dir<0)o.dn++; if(r[5])o[r[5]]=(o[r[5]]||0)+1;
+    for(const g of gs){const c=o.g[g]; if(!c)continue; c.n++; if(dir>0)c.up++; if(dir<0)c.dn++;}
+  }
+}
+function shares(o){const t=GROUPS.reduce((a,g)=>a+o.g[g[0]].n,0)||1;return GROUPS.map(g=>o.g[g[0]].n/t)}
+
+function figs(){
+  const nM=N.filter(r=>r[0][0]=="M").length,nS=N.length-nM;
+  const docs=Object.values(D),dM=docs.filter(d=>d.src=="M").length,dS=docs.length-dM;
+  const yrs=N.map(r=>r[1]).sort();
+  $("figs").innerHTML=[[N.length.toLocaleString("en-US"),"narratives from the Bank"],[Object.values(Q.N).reduce((a,o)=>a+o.n,0).toLocaleString("en-US"),"newspaper narratives, as counts"],[String(META.docs?.mpr??dM)+" and "+String(META.docs?.speeches??dS),"reports and speeches"],["1978 to 2026","period covered"]].map(f=>`<div><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("");
+}
+
+function legend(){$("legend").innerHTML=GROUPS.map((g,i)=>`<span><i style="background:${COL[i]}"></i>${g[1]}</span>`).join("")}
+
+function axisY(svg,W,H,m,ticks,fmt,y){return ticks.map(t=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)" stroke-width="1"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${fmt(t)}</text>`).join("")}
+
+function drawMix(){
+  const svg=$("mixChart"),W=svg.clientWidth||600,H=320,m={l:40,r:8,t:8,b:26};
+  const pv=src=="N"?$("prov").value:"",S=pv?P[pv]:Q[src];const qs=Object.keys(S).sort((a,b)=>qNum(a)-qNum(b)); if(!qs.length)return;
+  const a=qNum(qs[0]),b=qNum(qs[qs.length-1]),n=b-a+1,bw=(W-m.l-m.r)/n;
+  const y=v=>m.t+(1-v)*(H-m.t-m.b);
+  let h=axisY(svg,W,H,m,[0,.25,.5,.75,1],t=>Math.round(t*100)+"%",y);
+  for(const q of qs){
+    const x=m.l+(qNum(q)-a)*bw, s=shares(S[q]); let acc=0;
+    s.forEach((v,i)=>{if(v<=0)return;const y0=y(acc),y1=y(acc+v);acc+=v;h+=`<rect x="${x+.5}" y="${y1}" width="${Math.max(bw-1,1)}" height="${Math.max(y0-y1-(bw>4?1:0),0)}" fill="${COL[i]}"/>`});
+    h+=`<rect class="hit" data-q="${q}" x="${x}" y="${m.t}" width="${bw}" height="${H-m.t-m.b}" fill="transparent" style="cursor:pointer"${q==sel?' stroke="var(--ink)" stroke-width="2"':''}/>`;
+  }
+  const y0=Math.floor(a/4),y1=Math.floor(b/4),step=W<500?10:5;
+  for(let yr=Math.ceil(y0/step)*step;yr<=y1;yr+=step){const x=m.l+(yr*4-a)*bw;h+=`<text x="${x}" y="${H-6}" text-anchor="middle">${yr}</text>`}
+  svg.innerHTML=h;
+  svg.querySelectorAll(".hit").forEach(r=>{
+    const q=r.dataset.q,o=S[q],s=shares(o);
+    r.onmousemove=e=>showTip(e,`<b>${q}</b> · ${o.n} narratives<br>`+GROUPS.map((g,i)=>s[i]>0?`${g[1]} ${Math.round(s[i]*100)}%`:"").filter(Boolean).join("<br>"));
+    r.onmouseleave=hideTip;
+    r.onclick=()=>{sel=q;$("qSel").value=q;drawMix();drawGraphs();location.hash="graph"};
+  });
+}
+
+function drawGraph(svg,o,meta){
+  const W=svg.clientWidth||400;
+  if(!o){svg.setAttribute("height",80);svg.innerHTML=`<text x="0" y="40">No narratives in this quarter.</text>`;meta.textContent="";return}
+  const gs=GROUPS.map((g,i)=>({k:g[0],name:g[1],i,...o.g[g[0]]})).filter(g=>g.n>0).sort((a,b)=>b.n-a.n);
+  const fm=v=>v.toLocaleString("en-US");meta.textContent=`${fm(o.n)} narratives, ${fm(o.up)} inflationary and ${fm(o.dn)} disinflationary`;
+  const H=Math.max(140,gs.length*46+40);svg.setAttribute("height",H);
+  const xL=10,xR=W-16,yI=H/2,max=Math.max(...gs.map(g=>g.n));
+  let h="";
+  gs.forEach((g,j)=>{
+    const yy=34+j*((H-56)/Math.max(gs.length-1,1))+(gs.length==1?(H-56)/2:0);
+    const net=(g.up-g.dn)/g.n,col=net>.2?"var(--up)":net<-.2?"var(--down)":"var(--mute)";
+    const w=1.5+9*g.n/max,xm=Math.min(Math.max(xL+250,W*.45),xR-70),cx=(xm+xR)/2;
+    h+=`<path d="M${xL+8},${yy} L${xm},${yy} C${cx},${yy} ${cx},${yI} ${xR-12},${yI}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity=".85"/>`;
+    h+=`<circle cx="${xL}" cy="${yy}" r="6" fill="${COL[g.i]}"/><text x="${xL-6}" y="${yy-11}" style="paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round"><tspan style="fill:var(--ink)">${g.name}</tspan><tspan dx="8">${g.up} up, ${g.dn} down</tspan></text>`;
+  });
+  h+=`<circle cx="${xR}" cy="${yI}" r="8" fill="var(--ink)"/><text x="${xR}" y="${yI-16}" text-anchor="end" style="fill:var(--ink);font-weight:700;font-size:15px;paint-order:stroke;stroke:var(--panel);stroke-width:6px;stroke-linejoin:round">Inflation</text>`;
+  svg.innerHTML=h;
+}
+function drawGraphs(){drawGraph($("gM"),Q.M[sel],$("gMeta"));drawGraph($("gS"),Q.S[sel],$("gMetaS"));drawGraph($("gN"),Q.N[sel],$("gMetaN"))}
+
+function drawDir(){
+  const svg=$("dirChart"),W=svg.clientWidth||600,H=280,m={l:44,r:12,t:10,b:26};
+  const series=["M","S","N"].map(s=>{const qs=Object.keys(Q[s]).sort((a,b)=>qNum(a)-qNum(b));
+    const raw=qs.map(q=>[qNum(q),(Q[s][q].up-Q[s][q].dn)/Q[s][q].n]);
+    return raw.map(([t],i)=>{const w=raw.filter(([u])=>u<=t&&u>t-4);return[t,w.reduce((a,v)=>a+v[1],0)/w.length]})});
+  const all=series.flat(),a=Math.min(...all.map(v=>v[0])),b=Math.max(...all.map(v=>v[0]));
+  const lo=Math.min(-.2,...all.map(v=>v[1])),hi=Math.max(.2,...all.map(v=>v[1]));
+  const x=t=>m.l+(t-a)/(b-a)*(W-m.l-m.r),y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+  let h=axisY(svg,W,H,m,[-.4,-.2,0,.2,.4,.6].filter(t=>t>=lo&&t<=hi),t=>(t>0?"+":"")+Math.round(t*100),y);
+  h+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mute)" stroke-width="1.5"/>`;
+  const step=W<500?10:5;for(let yr=Math.ceil(a/4/step)*step;yr*4<=b;yr+=step)h+=`<text x="${x(yr*4)}" y="${H-6}" text-anchor="middle">${yr}</text>`;
+  series.forEach((s,i)=>{let d="",prev=null;for(const [t,v] of s){d+=(prev!==null&&t-prev<=2?"L":"M")+x(t).toFixed(1)+","+y(v).toFixed(1);prev=t}
+    h+=`<path d="${d}" fill="none" stroke="var(--c${i+1})" stroke-width="2"/>`});
+  h+=`<line id="xh" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-dasharray="3 3" opacity="0"/><rect id="dirHit" x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent"/>`;
+  svg.innerHTML=h;DIR={a,b,m,W};drawRate();
+  const hit=svg.querySelector("#dirHit"),xh=svg.querySelector("#xh");
+  hit.onmousemove=e=>{const r=svg.getBoundingClientRect(),t=Math.round(a+(e.clientX-r.left-m.l)/(W-m.l-m.r)*(b-a));
+    xh.setAttribute("x1",x(t));xh.setAttribute("x2",x(t));xh.setAttribute("opacity",1);
+    const f=s=>{const p=s.find(v=>v[0]==t);return p?(p[1]>0?"+":"")+Math.round(p[1]*100):"no report"};
+    showTip(e,`<b>${qStr(t)}</b><br>MPR ${f(series[0])}<br>Speeches ${f(series[1])}<br>Newspapers ${f(series[2])}`)};
+  hit.onmouseleave=()=>{hideTip();xh.setAttribute("opacity",0)};
+}
+
+function drawRate(){
+  const svg=$("rateChart");if(!DIR||!RATES.length)return;const {a,b,m}=DIR,W=svg.clientWidth||600,H=130,mb=22;
+  const tq=d=>(+d.slice(0,4))*4+(+d.slice(5,7)-1)/3+(+d.slice(8,10)-1)/91;
+  const x=t=>m.l+(t-a)/(b-a)*(W-m.l-m.r),hi=Math.ceil(Math.max(...RATES.map(r=>r[1]))),y=v=>8+(hi-v)/hi*(H-8-mb);
+  let h=[0,hi/2,hi].map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${v}</text>`).join("");
+  let d="";RATES.forEach((r,i)=>{const t=Math.min(tq(r[0]),b);d+=(i?`H${x(t).toFixed(1)}V`:`M${x(t).toFixed(1)},`)+y(r[1]).toFixed(1)});
+  d+=`H${x(b).toFixed(1)}`;
+  h+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+  const step=W<500?10:5;for(let yr=Math.ceil(a/4/step)*step;yr*4<=b;yr+=step)h+=`<text x="${x(yr*4)}" y="${H-5}" text-anchor="middle">${yr}</text>`;
+  h+=`<rect id="rHit" x="${m.l}" y="0" width="${W-m.l-m.r}" height="${H-mb}" fill="transparent"/>`;
+  svg.innerHTML=h;
+  svg.querySelector("#rHit").onmousemove=e=>{const r=svg.getBoundingClientRect(),t=a+(e.clientX-r.left-m.l)/(W-m.l-m.r)*(b-a);
+    let k=-1;RATES.forEach((v,i)=>{if(tq(v[0])<=t)k=i});showTip(e,k<0?"Before the first decision in the data":`Target ${RATES[k][1].toFixed(2)}%<br>set on ${fmtD(RATES[k][0])}`)};
+  svg.querySelector("#rHit").onmouseleave=hideTip;
+}
+function drawOri(){
+  const svg=$("oriChart"),W=svg.clientWidth||600,H=260,m={l:44,r:12,t:10,b:26};
+  const series=["M","S","N"].map(s=>{const qs=Object.keys(Q[s]).sort((a,b)=>qNum(a)-qNum(b)).filter(q=>{const o=Q[s][q];return (o.f||0)+(o.b||0)+(o.c||0)>0});
+    const raw=qs.map(q=>{const o=Q[s][q],t=(o.f||0)+(o.b||0)+(o.c||0);return[qNum(q),(o.f||0)/t]});
+    return raw.map(([t])=>{const w=raw.filter(([u])=>u<=t&&u>t-4);return[t,w.reduce((a,v)=>a+v[1],0)/w.length]})});
+  const all=series.flat(),a=Math.min(...all.map(v=>v[0])),b=Math.max(...all.map(v=>v[0]));
+  const x=t=>m.l+(t-a)/(b-a)*(W-m.l-m.r),y=v=>m.t+(1-v)*(H-m.t-m.b);
+  let h=axisY(svg,W,H,m,[0,.25,.5,.75,1],t=>Math.round(t*100)+"%",y);
+  const step=W<500?10:5;for(let yr=Math.ceil(a/4/step)*step;yr*4<=b;yr+=step)h+=`<text x="${x(yr*4)}" y="${H-6}" text-anchor="middle">${yr}</text>`;
+  series.forEach((s,i)=>{let d="",prev=null;for(const [t,v] of s){d+=(prev!==null&&t-prev<=2?"L":"M")+x(t).toFixed(1)+","+y(v).toFixed(1);prev=t}
+    h+=`<path d="${d}" fill="none" stroke="var(--c${i+1})" stroke-width="2"/>`});
+  h+=`<line id="oxh" y1="${m.t}" y2="${H-m.b}" stroke="var(--mute)" stroke-dasharray="3 3" opacity="0"/><rect id="oHit" x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}" fill="transparent"/>`;
+  svg.innerHTML=h;
+  const hit=svg.querySelector("#oHit"),xh=svg.querySelector("#oxh");
+  hit.onmousemove=e=>{const r=svg.getBoundingClientRect(),t=Math.round(a+(e.clientX-r.left-m.l)/(W-m.l-m.r)*(b-a));
+    xh.setAttribute("x1",x(t));xh.setAttribute("x2",x(t));xh.setAttribute("opacity",1);
+    const f=s=>{const p=s.find(v=>v[0]==t);return p?Math.round(p[1]*100)+"%":"no data"};
+    showTip(e,`<b>${qStr(t)}</b><br>MPR ${f(series[0])}<br>Speeches ${f(series[1])}<br>Newspapers ${f(series[2])}`)};
+  hit.onmouseleave=()=>{hideTip();xh.setAttribute("opacity",0)};
+}
+
+const DESC={supply:"Cost-push shocks, supply bottlenecks and commodity prices.",demand:"Excess demand and strong or weak spending, at home and abroad.",international:"Exchange-rate pass-through, imported inflation, global commodity prices and geopolitical shocks.",expect:"Anchoring of inflation expectations, second-round effects and credibility.",monetary:"Accommodative or restrictive interest rates and balance-sheet policy.",housing:"Shelter costs.",wage:"Labour cost pressures and wage-price dynamics.",fiscal:"Government transfers, spending and taxes."};
+function taxo(){const tot=(S,k)=>Object.values(S).reduce((a,o)=>a+o.g[k].n,0),fm=v=>v.toLocaleString("en-US");
+  $("taxo").tBodies[0].innerHTML=GROUPS.map((g,i)=>`<tr data-g="${g[0]}" tabindex="0"><td><i class="sw" style="background:${COL[i]}"></i>${g[1]}</td><td>${DESC[g[0]]}</td><td class="n">${fm(tot(Q.M,g[0]))}</td><td class="n">${fm(tot(Q.S,g[0]))}</td><td class="n">${fm(tot(Q.N,g[0]))}</td></tr>`).join("");
+  $("taxo").querySelectorAll("tbody tr").forEach(tr=>{const go=()=>{chosen.clear();chosen.add(tr.dataset.g);chips();filt();$("sentences").scrollIntoView()};tr.onclick=go;tr.onkeydown=e=>{if(e.key=="Enter")go()}});
+  $("cmpG").innerHTML=GROUPS.map(g=>`<option value="${g[0]}">${g[1]}</option>`).join("");}
+function drawCmp(){
+  const svg=$("cmpChart"),W=svg.clientWidth||600,H=Math.min(420,Math.max(300,W*.6)),m={l:62,r:16,t:12,b:44},k=$("cmpG").value||"supply",gi=GROUPS.findIndex(g=>g[0]==k);svg.setAttribute("height",H);
+  const pts=Object.keys(Q.M).filter(q=>Q.N[q]).map(q=>{const a=shares(Q.M[q])[gi],b=shares(Q.N[q])[gi],y=+q.slice(0,4);return{q,a,b,c:y<2008?1:y<2020?2:3}});
+  const mx=Math.max(.1,...pts.map(p=>Math.max(p.a,p.b)))*1.05,side=Math.min(W-m.l-m.r,H-m.t-m.b);
+  m.l+=Math.max(0,(W-m.l-m.r-side)/2);const x=v=>m.l+v/mx*side,y=v=>m.t+(1-v/mx)*side,step=mx>.5?.2:mx>.25?.1:.05,ticks=[];for(let t=0;t<=mx;t+=step)ticks.push(t);
+  let h=ticks.map(t=>`<line x1="${m.l}" x2="${m.l+side}" y1="${y(t)}" y2="${y(t)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${y(t)+4}" text-anchor="end">${Math.round(t*100)}%</text><text x="${x(t)}" y="${m.t+side+18}" text-anchor="middle">${Math.round(t*100)}%</text>`).join("");
+  h+=`<line x1="${x(0)}" y1="${y(0)}" x2="${x(mx)}" y2="${y(mx)}" stroke="var(--mute)" stroke-dasharray="4 4"/>`;
+  h+=`<text x="${m.l+side/2}" y="${m.t+side+38}" text-anchor="middle">Share in the MPR</text><text transform="translate(${m.l-46},${m.t+side/2}) rotate(-90)" text-anchor="middle">Share in newspapers</text>`;
+  h+=pts.map(p=>`<circle class="pt" data-q="${p.q}" cx="${x(p.a)}" cy="${y(p.b)}" r="5" fill="var(--c${p.c})" stroke="var(--panel)" stroke-width="2"/>`).join("");
+  svg.innerHTML=h;
+  svg.querySelectorAll(".pt").forEach(c=>{const p=pts.find(v=>v.q==c.dataset.q);c.style.cursor="pointer";
+    c.onmousemove=e=>showTip(e,`<b>${p.q}</b><br>MPR ${Math.round(p.a*100)}%<br>Newspapers ${Math.round(p.b*100)}%<br>Click to open the narrative graph`);c.onmouseleave=hideTip;
+    c.onclick=()=>{sel=p.q;$("qSel").value=p.q;drawMix();drawGraphs();$("graph").scrollIntoView()}});
+}
+let page=0,F=[];const PER=40,chosen=new Set();
+function filt(){
+  const q=$("q").value.trim().toLowerCase(),s=$("fSrc").value,d=$("fDir").value,t=$("fTmp").value,yr=$("fYr").value;
+  F=N.filter(r=>(!s||r[0][0]==s)&&(!d||r[4]==+d)&&(!t||r[5]==t)&&(!yr||(r[1].slice(0,4)>=yr&&r[1].slice(0,4)<+yr+5))&&(!chosen.size||r[3].some(g=>chosen.has(g)))&&(!q||r[2].toLowerCase().includes(q)));
+  F.sort((a,b)=>b[1].localeCompare(a[1]));page=0;render();
+}
+const NAME=Object.fromEntries(GROUPS);
+function render(){
+  const pages=Math.max(1,Math.ceil(F.length/PER));page=Math.min(page,pages-1);
+  $("count").textContent=`${F.length.toLocaleString("en-US")} narratives`;
+  $("pg").textContent=`Page ${page+1} of ${pages}`;$("prev").disabled=page==0;$("next").disabled=page>=pages-1;
+  $("list").innerHTML=F.slice(page*PER,page*PER+PER).map(r=>{const doc=D[r[0]]||{};const src=r[0][0]=="M"?"MPR":"Speech";
+    const dd=doc.dd&&doc.dd!=r[1]?` · delivered ${esc(fmtD(doc.dd))}`:"";
+    const title=doc.u?`<a href="${esc(doc.u)}" rel="noopener">${esc(doc.t||src)}</a>`:esc(doc.t||src);
+    return `<li><div class="meta"><b>${esc(fmtD(r[1]))}</b>${src}${dd}</div><div><div>${esc(r[2])}</div><div class="tags"><span class="${r[4]>0?"up":r[4]<0?"down":""}">${r[4]>0?"Inflationary":r[4]<0?"Disinflationary":"Ambiguous"}</span>${r[3].map(g=>`<span>${esc(NAME[g]||g)}</span>`).join("")}${r[5]?`<span>${{f:"Forward-looking",c:"Current",b:"Backward-looking"}[r[5]]}</span>`:""}</div><div class="meta" style="margin-top:6px">${title}${doc.s?" · "+esc(doc.s):""}</div></div></li>`}).join("");
+}
+function chips(){$("chips").innerHTML=GROUPS.map(g=>`<button data-g="${g[0]}" aria-pressed="${chosen.has(g[0])}">${g[1]}</button>`).join("");
+  $("chips").querySelectorAll("button").forEach(b=>b.onclick=()=>{const g=b.dataset.g;chosen.has(g)?chosen.delete(g):chosen.add(g);chips();filt()})}
+
+function csv(){const rows=[["source","quarter","narratives","inflationary","disinflationary",...GROUPS.map(g=>"share_"+g[0])]];
+  const sets=[["MPR",Q.M],["Speeches",Q.S],["Newspapers",Q.N],...Object.entries(P).map(([k,v])=>["Newspapers "+k,v])];
+  for(const [name,S] of sets)for(const q of Object.keys(S).sort((a,b)=>qNum(a)-qNum(b))){const o=S[q];rows.push([`"${name}"`,q,o.n,o.up,o.dn,...shares(o).map(v=>(v*100).toFixed(1))])}
+  return rows.map(r=>r.join(",")).join("\n")}
+
+function setSrc(s){src=s;for(const k of"MSN")$("src"+k).setAttribute("aria-pressed",s==k);$("prov").hidden=s!="N";if(s!="N")$("prov").value="";note();drawMix()}
+function note(){const pv=$("prov").value;$("mixNote").textContent="Share of narratives carrying each cause group, by quarter."+(pv?` Newspapers in ${pv}; quarters with few narratives give noisy shares.`:" Click a bar to open its narrative graph.")}
+
+async function start(){
+  const res=await fetch("narratives.json");const J=await res.json();N=J.n;D=J.docs;META=J.meta||{};RATES=J.rates||[];build();
+  const conv=o=>({n:o.n,up:o.up,dn:o.dn,f:o.f,b:o.b,c:o.c,g:Object.fromEntries(GROUPS.map(g=>[g[0],{n:o.g[g[0]][0],up:o.g[g[0]][1],dn:o.g[g[0]][2]}]))});
+  for(const[q,o]of Object.entries(J.news))Q.N[q]=conv(o);
+  for(const[pv,qs]of Object.entries(J.prov||{})){P[pv]={};for(const[q,o]of Object.entries(qs))P[pv][q]=conv(o)}
+  $("prov").insertAdjacentHTML("beforeend",Object.keys(P).sort().map(k=>`<option>${esc(k)}</option>`).join(""));
+  release();
+  figs();legend();
+  const allQ=[...new Set([...Object.keys(Q.M),...Object.keys(Q.S),...Object.keys(Q.N)])].sort((a,b)=>qNum(b)-qNum(a));
+  $("qSel").innerHTML=allQ.map(q=>`<option${q==sel?" selected":""}>${q}</option>`).join("");
+  const y0=+N.map(r=>r[1]).sort()[0].slice(0,4);for(let y=Math.floor(y0/5)*5;y<=2025;y+=5)$("fYr").insertAdjacentHTML("beforeend",`<option value="${y}">${y} to ${y+4}</option>`);
+  chips();drawMix();drawGraphs();drawDir();taxo();drawCmp();filt();
+  const ro=new ResizeObserver(()=>{drawMix();drawGraphs();drawDir();drawCmp()});ro.observe($("mixChart"));
+  try{$("dl").href=URL.createObjectURL(new Blob([csv()],{type:"text/csv"}))}catch(e){}
+}
+$("srcM").onclick=()=>setSrc("M");$("srcS").onclick=()=>setSrc("S");$("srcN").onclick=()=>setSrc("N");
+$("qSel").onchange=e=>{sel=e.target.value;drawMix();drawGraphs()};
+$("prov").onchange=()=>{note();drawMix()};
+$("cmpG").onchange=drawCmp;
+$("showMail").onclick=()=>{const a=["firminayivodji","hotmail.com"].join("@");$("mail").textContent=a;$("showMail").hidden=true};
+const fmtD=d=>{try{return new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"})}catch(e){return d}};
+function release(){
+  const u=META.updated||"";
+  if(u){$("release").insertAdjacentText("afterbegin",`Last updated ${fmtD(u)}. `);
+    $("relmeta").textContent=`The data are refreshed after each Monetary Policy Report, as new reports, speeches and articles are classified.`;
+    $("log").innerHTML=(META.log||[]).map(e=>`<li><b>${esc(fmtD(e.date))}</b>: ${esc(e.notes||"")}</li>`).join("");
+    $("cite").textContent+=` Inflation narratives explorer, data as of ${fmtD(u)}.`;
+}
+}
+$("copyCite").onclick=async()=>{try{await navigator.clipboard.writeText($("cite").textContent);$("copied").textContent="Citation copied."}catch(e){$("copied").textContent="Copy was blocked by the browser."}};
+let DLNS=null;try{window.claude?.use?.("downloads")?.then(n=>DLNS=n).catch(()=>{})}catch(e){}
+$("dl").onclick=async e=>{
+  if(DLNS){e.preventDefault();try{await DLNS.save({filename:"inflation_narratives_quarterly.csv",data:csv()});$("copied").textContent="Saved."}catch(err){$("copied").textContent="The download was cancelled or blocked. Use Copy CSV instead."}}
+  else if($("dl").getAttribute("href")=="#")e.preventDefault()};
+["q","fSrc","fDir","fTmp","fYr"].forEach(id=>$(id).addEventListener("input",filt));
+$("prev").onclick=()=>{page--;render();$("sentences").scrollIntoView()};$("next").onclick=()=>{page++;render();$("sentences").scrollIntoView()};
+$("reset").onclick=()=>{["q","fSrc","fDir","fTmp","fYr"].forEach(id=>$(id).value="");chosen.clear();chips();filt()};
+$("copyCsv").onclick=async()=>{try{await navigator.clipboard.writeText(csv());$("copied").textContent="Copied."}catch(e){$("copied").textContent="Copy was blocked by the browser."}};
+addEventListener("claude:export",e=>e.detail.setRows("#list",F.map(r=>({Date:r[1],Source:r[0][0]=="M"?"MPR":"Speech",Sentence:r[2],Causes:r[3].map(g=>NAME[g]).join("; "),Direction:r[4]>0?"Inflationary":r[4]<0?"Disinflationary":"Ambiguous",Document:(D[r[0]]||{}).t||"",Link:(D[r[0]]||{}).u||""}))));
+start().catch(err=>{$("figs").innerHTML=`<div><b>!</b><span>Could not load the data file.</span></div>`});
+}
+</script>
+</body>
+</html>
